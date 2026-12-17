@@ -1343,15 +1343,27 @@ function rowvgStartEachRow(recursive, f) {
     },
   );
 
-  // <label> that doesn't use ID, so that it can be copied in <repeatable>
+  const checkboxLabel =
+    ".jenkins-checkbox > input[type=checkbox] + label.attach-previous";
   Behaviour.specify(
     "LABEL.attach-previous",
     "label-attach-previous",
     ++p,
     function (e) {
-      e.onclick = labelAttachPreviousOnClick;
+      if (!e.matches(checkboxLabel)) {
+        e.onclick = labelAttachPreviousOnClick;
+      }
     },
   );
+
+  // Link checkbox labels after optional blocks have assigned their IDs.
+  Behaviour.specify(checkboxLabel, "checkbox-label", 1001, function (label) {
+    const input = label.previousElementSibling;
+    if (!input.id || document.getElementById(input.id) !== input) {
+      input.id = "cb" + iota++;
+    }
+    label.htmlFor = input.id;
+  });
 
   // form fields that are validated via AJAX call to the server
   // elements with this class should have two attributes 'checkUrl' that evaluates to the server URL.
